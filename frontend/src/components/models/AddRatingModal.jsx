@@ -2,7 +2,7 @@ import React from "react";
 import { useParams } from "react-router-dom";
 import { addReview } from "../../api/review";
 import { useNotification } from "../../hooks";
-import RatingForm from "../src/form/RatingForm";
+import RatingForm from "../form/RatingForm";
 import ModalContainer from "./ModalContainer";
 
 export default function AddRatingModal({ visible, onSuccess, onClose }) {
