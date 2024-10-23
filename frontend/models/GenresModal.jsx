@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import genres from "../../utils/genres";
-import Submit from "../form/Submit";
+import Submit from "../src/form/Submit";
 import ModalContainer from "./ModalContainer";
 
 export default function GenresModal({
