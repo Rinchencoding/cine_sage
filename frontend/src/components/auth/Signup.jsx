@@ -76,20 +76,28 @@ export default function Signup() {
             value={name}
             onChange={handleChange}
             label="Name"
-            placeholder="John Doe"
+            placeholder="Tshering Zangmo"
             name="name"
           />
           <FormInput
             value={email}
             onChange={handleChange}
             label="Email"
-            placeholder="john@email.com"
+            placeholder="tshering@email.com"
             name="email"
           />
           <FormInput
             value={password}
             onChange={handleChange}
             label="Password"
+            placeholder="********"
+            name="password"
+            type="password"
+          />
+               <FormInput
+            value={password}
+            onChange={handleChange}
+            label="Confirm Password"
             placeholder="********"
             name="password"
             type="password"

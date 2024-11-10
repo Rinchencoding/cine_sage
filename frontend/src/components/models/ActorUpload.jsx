@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { createActor } from "../../api/actor";
 import { useNotification } from "../../hooks";
-import ActorForm from "../../form/ActorForm";
+import ActorForm from "../form/ActorForm";
 import ModalContainer from "./ModalContainer";
 
 export default function ActorUpload({ visible, onClose }) {
