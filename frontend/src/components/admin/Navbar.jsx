@@ -8,6 +8,14 @@ import { useAuth } from "../../hooks";
 
 export default function Navbar() {
   const { handleLogout } = useAuth();
+
+  // Function to confirm logout
+  const confirmLogout = () => {
+    if (window.confirm("Are you sure you want to logout?")) {
+      handleLogout();
+    }
+  };
+
   return (
     <nav className="w-48 min-h-screen bg-secondary border-r border-gray-300">
       <div className="flex flex-col justify-between pl-5 h-screen sticky top-0">
@@ -32,14 +40,14 @@ export default function Navbar() {
           <li>
             <NavItem to="/actors">
               <FaUserNinja />
-              <span>Actors</span>
+              <span>Cast & Crew</span>
             </NavItem>
           </li>
         </ul>
         <div className="flex flex-col items-start pb-5">
           <span className="font-semibold text-white text-xl">Admin</span>
           <button
-            onClick={handleLogout}
+            onClick={confirmLogout} // Use confirmLogout here instead of handleLogout
             className="flex items-center text-dark-subtle text-sm hover:text-white transition space-x-1"
           >
             <FiLogOut />

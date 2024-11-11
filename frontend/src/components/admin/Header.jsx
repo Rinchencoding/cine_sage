@@ -12,8 +12,8 @@ export default function Header({ onAddActorClick, onAddMovieClick }) {
   const navigate = useNavigate();
 
   const options = [
-    { title: "Add Movie", onClick: onAddMovieClick },
-    { title: "Add Actor", onClick: onAddActorClick },
+    { title: "Add Movie Details", onClick: onAddMovieClick },
+    { title: "Add Cast & Crew", onClick: onAddActorClick },
   ];
 
   const handleSearchSubmit = (query) => {
@@ -41,7 +41,7 @@ export default function Header({ onAddActorClick, onAddMovieClick }) {
           onClick={() => setShowOptions(true)}
           className="flex items-center space-x-2 dark:border-dark-subtle border-light-subtle dark:text-dark-subtle text-light-subtle hover:opacity-80 transition font-semibold border-2 rounded text-lg px-3 py-1"
         >
-          <span>Create</span>
+          <span>Upload</span>
           <AiOutlinePlus />
         </button>
 
@@ -66,11 +66,6 @@ const CreateOptions = ({ options, visible, onClose }) => {
 
       if (parentElement.id === containerID || id === containerID) return;
 
-      // Old Code (Before React 18)
-      // container.current.classList.remove("animate-scale");
-      // container.current.classList.add("animate-scale-reverse");
-
-      // New Update
       if (container.current) {
         if (!container.current.classList.contains("animate-scale"))
           container.current.classList.add("animate-scale-reverse");

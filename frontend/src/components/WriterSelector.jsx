@@ -25,7 +25,7 @@ export default function WriterSelector({ onSelect }) {
 
   return (
     <LiveSearch
-      name="writers"
+      name="Producer"
       placeholder="Search profile"
       results={profiles}
       renderItem={renderItem}
