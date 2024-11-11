@@ -21,6 +21,7 @@ import Selector from "../Selector";
 import TagsInput from "../TagsInput";
 import ViewAllBtn from "../ViewAllButton";
 import WriterSelector from "../WriterSelector";
+import ConfirmModal from "../models/ConfirmModal";
 
 const defaultMovieInfo = {
   title: "",
@@ -43,43 +44,36 @@ export default function MovieForm({ busy, btnTitle, initialState, onSubmit }) {
   const [showCastModal, setShowCastModal] = useState(false);
   const [selectedPosterForUI, setSelectedPosterForUI] = useState("");
   const [showGenresModal, setShowGenresModal] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
 
   const { updateNotification } = useNotification();
 
-  const handleSubmit = (e) => {
+  const handleFormSubmit = (e) => {
     e.preventDefault();
     const { error } = validateMovie(movieInfo);
     if (error) return updateNotification("error", error);
 
-    // cast, tags, genres, writers
-    const { tags, genres, cast, writers, director, poster } = movieInfo;
+    setShowConfirm(true);
+  };
 
+  const handleConfirmSubmit = () => {
+    setShowConfirm(false);
+
+    const { tags, genres, cast, writers, director, poster } = movieInfo;
     const formData = new FormData();
     const finalMovieInfo = {
       ...movieInfo,
+      tags: JSON.stringify(tags),
+      genres: JSON.stringify(genres),
+      cast: JSON.stringify(
+        cast.map((c) => ({
+          actor: c.profile.id,
+          roleAs: c.roleAs,
+          leadActor: c.leadActor,
+        }))
+      ),
+      writers: JSON.stringify(writers.map((w) => w.id)),
     };
-
-    finalMovieInfo.tags = JSON.stringify(tags);
-    finalMovieInfo.genres = JSON.stringify(genres);
-
-    // {
-    //   actor: { type: mongoose.Schema.Types.ObjectId, ref: "Actor" },
-    //   roleAs: String,
-    //   leadActor: Boolean,
-    // },
-
-    const finalCast = cast.map((c) => ({
-      actor: c.profile.id,
-      roleAs: c.roleAs,
-      leadActor: c.leadActor,
-    }));
-    finalMovieInfo.cast = JSON.stringify(finalCast);
-
-    if (writers.length) {
-      const finalWriters = writers.map((w) => w.id);
-      finalMovieInfo.writers = JSON.stringify(finalWriters);
-    }
-
     if (director.id) finalMovieInfo.director = director.id;
     if (poster) finalMovieInfo.poster = poster;
 
@@ -102,7 +96,6 @@ export default function MovieForm({ busy, btnTitle, initialState, onSubmit }) {
       updatePosterForUI(poster);
       return setMovieInfo({ ...movieInfo, poster });
     }
-
     setMovieInfo({ ...movieInfo, [name]: value });
   };
 
@@ -115,8 +108,7 @@ export default function MovieForm({ busy, btnTitle, initialState, onSubmit }) {
   };
 
   const updateCast = (castInfo) => {
-    const { cast } = movieInfo;
-    setMovieInfo({ ...movieInfo, cast: [...cast, castInfo] });
+    setMovieInfo({ ...movieInfo, cast: [...movieInfo.cast, castInfo] });
   };
 
   const updateGenres = (genres) => {
@@ -124,55 +116,18 @@ export default function MovieForm({ busy, btnTitle, initialState, onSubmit }) {
   };
 
   const updateWriters = (profile) => {
-    const { writers } = movieInfo;
-    for (let writer of writers) {
-      if (writer.id === profile.id) {
-        return updateNotification(
-          "warning",
-          "This profile is already selected!"
-        );
-      }
+    if (movieInfo.writers.find((writer) => writer.id === profile.id)) {
+      return updateNotification("warning", "This profile is already selected!");
     }
-    setMovieInfo({ ...movieInfo, writers: [...writers, profile] });
+    setMovieInfo({ ...movieInfo, writers: [...movieInfo.writers, profile] });
   };
 
-  const hideWritersModal = () => {
-    setShowWritersModal(false);
-  };
-
-  const displayWritersModal = () => {
-    setShowWritersModal(true);
-  };
-
-  const hideCastModal = () => {
-    setShowCastModal(false);
-  };
-
-  const displayCastModal = () => {
-    setShowCastModal(true);
-  };
-
-  const hideGenresModal = () => {
-    setShowGenresModal(false);
-  };
-
-  const displayGenresModal = () => {
-    setShowGenresModal(true);
-  };
-
-  const handleWriterRemove = (profileId) => {
-    const { writers } = movieInfo;
-    const newWriters = writers.filter(({ id }) => id !== profileId);
-    if (!newWriters.length) hideWritersModal();
-    setMovieInfo({ ...movieInfo, writers: [...newWriters] });
-  };
-
-  const handleCastRemove = (profileId) => {
-    const { cast } = movieInfo;
-    const newCast = cast.filter(({ profile }) => profile.id !== profileId);
-    if (!newCast.length) hideCastModal();
-    setMovieInfo({ ...movieInfo, cast: [...newCast] });
-  };
+  const hideWritersModal = () => setShowWritersModal(false);
+  const displayWritersModal = () => setShowWritersModal(true);
+  const hideCastModal = () => setShowCastModal(false);
+  const displayCastModal = () => setShowCastModal(true);
+  const hideGenresModal = () => setShowGenresModal(false);
+  const displayGenresModal = () => setShowGenresModal(true);
 
   useEffect(() => {
     if (initialState) {
@@ -185,42 +140,26 @@ export default function MovieForm({ busy, btnTitle, initialState, onSubmit }) {
     }
   }, [initialState]);
 
-  const {
-    title,
-    storyLine,
-    writers,
-    cast,
-    tags,
-    releseDate,
-    genres,
-    type,
-    language,
-    status,
-  } = movieInfo;
-
   return (
     <>
-      <div onSubmit={handleSubmit} className="flex space-x-3">
+      <div onSubmit={handleFormSubmit} className="flex space-x-3">
         <div className="w-[70%] space-y-5">
           <div>
             <Label htmlFor="title">Title</Label>
             <input
               id="title"
-              value={title}
+              value={movieInfo.title}
               onChange={handleChange}
               name="title"
               type="text"
-              className={
-                commonInputClasses + " border-b-2 font-semibold text-xl"
-              }
+              className={commonInputClasses + " border-b-2 font-semibold text-xl"}
               placeholder="Titanic"
             />
           </div>
-
           <div>
             <Label htmlFor="storyLine">Story line</Label>
             <textarea
-              value={storyLine}
+              value={movieInfo.storyLine}
               onChange={handleChange}
               name="storyLine"
               id="storyLine"
@@ -228,108 +167,116 @@ export default function MovieForm({ busy, btnTitle, initialState, onSubmit }) {
               placeholder="Movie storyline..."
             ></textarea>
           </div>
-
           <div>
             <Label htmlFor="tags">Tags</Label>
-            <TagsInput value={tags} name="tags" onChange={updateTags} />
+            <TagsInput value={movieInfo.tags} name="tags" onChange={updateTags} />
           </div>
-
           <DirectorSelector onSelect={updateDirector} />
-
-          <div className="">
+          <div>
             <div className="flex justify-between">
-              <LabelWithBadge badge={writers.length} htmlFor="writers">
-                Writers
+              <LabelWithBadge badge={movieInfo.writers.length} htmlFor="writers">
+                Producer
               </LabelWithBadge>
               <ViewAllBtn
                 onClick={displayWritersModal}
-                visible={writers.length}
+                visible={movieInfo.writers.length}
               >
                 View All
               </ViewAllBtn>
             </div>
             <WriterSelector onSelect={updateWriters} />
           </div>
-
           <div>
             <div className="flex justify-between">
-              <LabelWithBadge badge={cast.length}>
-                Add Cast & Crew
-              </LabelWithBadge>
-              <ViewAllBtn onClick={displayCastModal} visible={cast.length}>
+              <LabelWithBadge badge={movieInfo.cast.length}>Add Cast & Crew</LabelWithBadge>
+              <ViewAllBtn onClick={displayCastModal} visible={movieInfo.cast.length}>
                 View All
               </ViewAllBtn>
             </div>
             <CastForm onSubmit={updateCast} />
           </div>
-
           <input
             type="date"
             className={commonInputClasses + " border-2 rounded p-1 w-auto"}
             onChange={handleChange}
             name="releseDate"
-            value={releseDate}
+            value={movieInfo.releseDate}
           />
-
           <Submit
             busy={busy}
-            value={btnTitle}
-            onClick={handleSubmit}
+            onClick={handleFormSubmit}
             type="button"
-          />
+          >
+            <span className="text-black">Upload</span>
+          </Submit>
         </div>
         <div className="w-[30%] space-y-5">
           <PosterSelector
             name="poster"
             onChange={handleChange}
             selectedPoster={selectedPosterForUI}
-            lable="Select poster"
+            label="Select poster"
             accept="image/jpg, image/jpeg, image/png"
           />
-          <GenresSelector badge={genres.length} onClick={displayGenresModal} />
-
+          <GenresSelector badge={movieInfo.genres.length} onClick={displayGenresModal} />
           <Selector
             onChange={handleChange}
             name="type"
-            value={type}
+            value={movieInfo.type}
             options={typeOptions}
             label="Type"
           />
           <Selector
             onChange={handleChange}
             name="language"
-            value={language}
+            value={movieInfo.language}
             options={languageOptions}
             label="Language"
           />
           <Selector
             onChange={handleChange}
             name="status"
-            value={status}
+            value={movieInfo.status}
             options={statusOptions}
             label="Status"
           />
         </div>
       </div>
 
+      {/* Modals */}
       <WritersModal
         onClose={hideWritersModal}
         visible={showWritersModal}
-        profiles={writers}
-        onRemoveClick={handleWriterRemove}
+        profiles={movieInfo.writers}
+        onRemoveClick={(id) => setMovieInfo({
+          ...movieInfo,
+          writers: movieInfo.writers.filter(writer => writer.id !== id)
+        })}
       />
-
       <CastModal
         onClose={hideCastModal}
-        casts={cast}
+        casts={movieInfo.cast}
         visible={showCastModal}
-        onRemoveClick={handleCastRemove}
+        onRemoveClick={(id) => setMovieInfo({
+          ...movieInfo,
+          cast: movieInfo.cast.filter(c => c.profile.id !== id)
+        })}
       />
       <GenresModal
         onSubmit={updateGenres}
         visible={showGenresModal}
         onClose={hideGenresModal}
-        previousSelection={genres}
+        previousSelection={movieInfo.genres}
+      />
+
+      {/* Confirmation Modal */}
+      <ConfirmModal
+        visible={showConfirm}
+        title="Confirm Update"
+        subtitle="Are you sure you want to update this movie information?"
+        busy={busy}
+        onConfirm={handleConfirmSubmit}
+        onCancel={() => setShowConfirm(false)}
       />
     </>
   );

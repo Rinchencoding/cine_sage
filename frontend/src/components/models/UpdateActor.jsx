@@ -54,8 +54,8 @@ export default function UpdateActor({
         title="Confirm Update"
         subtitle="Are you sure you want to update this profile information?"
         busy={busy}
-        onConfirm={handleConfirmSubmit} // Call the confirm handler on confirmation
-        onCancel={() => setShowConfirm(false)} // Hide modal on cancel
+        onConfirm={handleConfirmSubmit} 
+        onCancel={() => setShowConfirm(false)} 
       />
     </>
   );

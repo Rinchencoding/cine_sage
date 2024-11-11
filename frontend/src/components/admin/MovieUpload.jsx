@@ -47,7 +47,7 @@ export default function MovieUpload({ visible, onClose }) {
 
   const getUploadProgressValue = () => {
     if (!videoUploaded && uploadProgress >= 100) {
-      return "Processing";
+      return "Processing..";
     }
 
     return `Upload progress ${uploadProgress}%`;

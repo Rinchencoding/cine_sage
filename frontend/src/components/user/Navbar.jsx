@@ -11,6 +11,13 @@ export default function Navbar() {
   const { isLoggedIn } = authInfo;
   const navigate = useNavigate();
 
+  // Function to confirm logout
+  const confirmLogout = () => {
+    if (window.confirm("Are you sure you want to logout?")) {
+      handleLogout(); // Proceed with logout if confirmed
+    }
+  };
+
   const handleSearchSubmit = (query) => {
     navigate("/movie/search?title=" + query);
   };
@@ -42,7 +49,7 @@ export default function Navbar() {
             <li>
               {isLoggedIn ? (
                 <button
-                  onClick={handleLogout}
+                  onClick={confirmLogout} // Use confirmLogout here instead of handleLogout
                   className="text-white font-semibold text-lg"
                 >
                   Log out
