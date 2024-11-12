@@ -23,6 +23,7 @@ export default function MovieReviews() {
   const [showEditModal, setShowEditModal] = useState(false);
   const [selectedReview, setSelectedReview] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [showUpdateConfirmModal, setShowUpdateConfirmModal] = useState(false); // New state for update confirmation
 
   const { movieId } = useParams();
   const { authInfo } = useAuth();
@@ -90,6 +91,20 @@ export default function MovieReviews() {
     });
 
     setReviews([...newReviews]);
+
+    // Show confirmation modal before actually updating
+    setShowUpdateConfirmModal(true); // Open update confirmation modal
+  };
+
+  const confirmUpdateReview = () => {
+    setShowUpdateConfirmModal(false);
+    updateNotification("success", "Review updated successfully!");
+    hideEditModal();
+  };
+
+  const cancelUpdateReview = () => {
+    setShowUpdateConfirmModal(false);
+    hideEditModal();
   };
 
   const displayConfirmModal = () => setShowConfirmModal(true);
@@ -159,6 +174,16 @@ export default function MovieReviews() {
         initialState={selectedReview}
         onSuccess={handleOnReviewUpdate}
         onClose={hideEditModal}
+      />
+
+      {/* Confirmation Modal for Review Update */}
+      <ConfirmModal
+        visible={showUpdateConfirmModal}
+        onCancel={cancelUpdateReview}
+        onConfirm={confirmUpdateReview}
+        busy={busy}
+        title="Update Review?"
+        subtitle="Are you sure you want to update your review?"
       />
     </div>
   );
